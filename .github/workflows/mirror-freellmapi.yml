@@ -1,0 +1,30 @@
+
+name: Mirror FreeLLMAPI to Docker Hub
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Skopeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+
+      - name: Mirror official image
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          skopeo copy \
+            --all \
+            --retry-times 3 \
+            --dest-creds "amaurydocker:${DOCKERHUB_TOKEN}" \
+            docker://ghcr.io/tashfeenahmed/freellmapi:latest \
+            docker://docker.io/amaurydocker/freellmapi:latest
